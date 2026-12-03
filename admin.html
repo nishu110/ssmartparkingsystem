@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkEase — Admin & Gatekeeper Terminal</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">P</div>
+        <div class="brand-text">
+          <h1>ParkEase</h1>
+          <span>Gatekeeper &amp; Operations Control Panel</span>
+        </div>
+      </a>
+      <div class="nav-controls">
+        <div class="facility-switcher" id="facilitySwitcher"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">Book Slot</a>
+          <a href="/admin.html" class="nav-link active">Admin &amp; Gatekeeper</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="admRevenue" style="color: var(--primary);">₹0.00</div>
+        <div class="stat-sub" id="admOvertimeSub">Incl. ₹0.00 overtime</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open Passes</div>
+        <div class="stat-value" id="admOpen">--</div>
+        <div class="stat-sub">Reserved + Active vehicles</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Available Bays</div>
+        <div class="stat-value" id="admAvailable" style="color: var(--avail-border);">--</div>
+        <div class="stat-sub" id="admOccupancySub">--% occupancy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Maintenance</div>
+        <div class="stat-value" id="admMaint" style="color: var(--maint-text);">--</div>
+        <div class="stat-sub">Tap any bay below to toggle</div>
+      </div>
+    </section>
+
+    <div class="main-grid" style="margin-bottom: 22px;">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Gatekeeper Entry / Exit Terminal</h2>
+        </div>
+        <div id="gateAlert" class="alert"></div>
+        <div class="gate-box" style="margin-bottom: 12px;">
+          <input type="text" id="gatePassInput" class="form-control" style="flex: 1; min-width: 180px;" placeholder="Enter Pass Code (e.g. PK-2026-1002)" />
+          <button type="button" class="btn btn-outline" id="gateVerifyBtn">Verify</button>
+          <button type="button" class="btn btn-success" id="gateCheckinBtn">Check-In (Entry)</button>
+          <button type="button" class="btn btn-danger" id="gateCheckoutBtn">Check-Out (Exit)</button>
+        </div>
+        <div class="form-group" style="max-width: 280px;">
+          <label for="simOvertime">Simulate Overtime at Exit (Demo)</label>
+          <select id="simOvertime" class="form-control">
+            <option value="0">On-Time Exit (0 extra hrs)</option>
+            <option value="1">+1 Hour Overtime</option>
+            <option value="2">+2 Hours Overtime</option>
+            <option value="3">+3 Hours Overtime</option>
+          </select>
+        </div>
+        <div id="verifiedPreview" class="selected-slot-banner" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bay Maintenance Grid</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="resetDemoBtn">Reset Demo Data</button>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+          Click any <strong>available</strong> or <strong>maintenance</strong> bay to toggle service status.
+        </p>
+        <div class="slot-grid" id="adminSlotGrid"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <div class="card-header">
+        <h2 class="card-title">Bookings &amp; Digital Passes</h2>
+        <div class="gate-box">
+          <input type="text" id="tableSearchInput" class="form-control" style="width: 220px;" placeholder="Search pass, vehicle, driver..." />
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pass Code</th>
+              <th>Bay</th>
+              <th>Driver</th>
+              <th>Vehicle</th>
+              <th>Hours</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Quick Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Gatekeeper Audit Log</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Pass Code</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/qr.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkEase — Smart Parking Slot Booking & Digital Pass</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">P</div>
+        <div class="brand-text">
+          <h1>ParkEase</h1>
+          <span>Smart Mall &amp; Campus Parking System</span>
+        </div>
+      </a>
+
+      <div class="nav-controls">
+        <div class="facility-switcher" id="facilitySwitcher"></div>
+        <nav class="nav-links">
+          <a href="/" class="nav-link active">Book Slot</a>
+          <a href="/admin.html" class="nav-link">Admin &amp; Gatekeeper</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="facility-banner">
+      <div class="facility-meta">
+        <span class="pill" id="facilityTypePill">Mall</span>
+        <div>
+          <strong id="facilityName">Loading facility...</strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);" id="facilityDetails">--</div>
+        </div>
+      </div>
+      <div class="live-indicator">
+        <span class="pulse-dot"></span>
+        <span>Live Tracker · Auto-syncing</span>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Available Now</div>
+        <div class="stat-value" id="statAvailable" style="color: var(--avail-border);">--</div>
+        <div class="stat-sub" id="statTotalSub">Out of -- bays</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Reserved</div>
+        <div class="stat-value" id="statReserved" style="color: var(--res-border);">--</div>
+        <div class="stat-sub">Pre-booked awaiting entry</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Occupied</div>
+        <div class="stat-value" id="statOccupied" style="color: var(--occ-border);">--</div>
+        <div class="occupancy-bar-wrap">
+          <div class="occupancy-bar-fill" id="occupancyBar"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Maintenance</div>
+        <div class="stat-value" id="statMaintenance" style="color: var(--maint-text);">--</div>
+        <div class="stat-sub">Closed for service</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Zone &amp; Slot Availability</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshBtn">Refresh Live Map</button>
+        </div>
+
+        <div class="zone-tabs" id="zoneTabs"></div>
+
+        <div class="zone-meta">
+          <div>
+            <strong id="zoneFloor">--</strong> ·
+            <span id="zoneDesc">Select a zone to inspect bays.</span>
+          </div>
+          <div style="text-align: right;">
+            <strong id="zoneRate" style="color: var(--primary-dark);">--</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted);" id="zoneOvertime">Overtime: --</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot available"></span> Available</span>
+          <span class="legend-item"><span class="dot reserved"></span> Reserved</span>
+          <span class="legend-item"><span class="dot occupied"></span> Occupied</span>
+          <span class="legend-item"><span class="dot maintenance"></span> Maintenance</span>
+          <span class="legend-item">⚡ EV Charger</span>
+          <span class="legend-item">♿ Accessible</span>
+        </div>
+
+        <div class="slot-grid" id="slotGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pre-Book &amp; Hourly Fee Calculator</h2>
+        </div>
+
+        <div id="bookingAlert" class="alert"></div>
+
+        <div class="selected-slot-banner">
+          <div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">SELECTED BAY</div>
+            <div id="selectedSlotText" style="font-weight: 800; font-size: 1.05rem;">Tap an available green slot</div>
+          </div>
+          <span class="badge available" id="selectedVehicleBadge">--</span>
+        </div>
+
+        <form id="bookingForm">
+          <div class="form-group">
+            <label for="driverName">Driver Full Name</label>
+            <input type="text" id="driverName" class="form-control" placeholder="e.g., Nishchay Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Mobile Number (10 digits)</label>
+            <input type="tel" id="phone" class="form-control" placeholder="e.g., 9876543210" pattern="[0-9]{10}" required />
+          </div>
+
+          <div class="form-group">
+            <label for="vehicleNumber">Vehicle Registration Number</label>
+            <input type="text" id="vehicleNumber" class="form-control" placeholder="e.g., DL-04-CA-9821" required />
+          </div>
+
+          <div class="form-group">
+            <label for="hoursInput">Parking Duration: <span id="hoursLabel" style="color: var(--primary);">2 Hours</span></label>
+            <input type="range" id="hoursInput" min="1" max="24" value="2" style="width: 100%;" />
+            <div class="hour-chips" id="hourChips">
+              <button type="button" class="chip-btn" data-hours="1">1 hr</button>
+              <button type="button" class="chip-btn active" data-hours="2">2 hrs</button>
+              <button type="button" class="chip-btn" data-hours="4">4 hrs</button>
+              <button type="button" class="chip-btn" data-hours="8">8 hrs</button>
+              <button type="button" class="chip-btn" data-hours="12">12 hrs</button>
+              <button type="button" class="chip-btn" data-hours="24">24 hrs</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="promoInput">Promo / Campus ID Code (Optional)</label>
+            <input type="text" id="promoInput" class="form-control" placeholder="e.g., CAMPUS20, EVGREEN, WEEKEND15" />
+            <div class="promo-chips">
+              <button type="button" class="chip-btn" data-promo="CAMPUS20">CAMPUS20 (20% Off)</button>
+              <button type="button" class="chip-btn" data-promo="EVGREEN">EVGREEN (10% EV)</button>
+              <button type="button" class="chip-btn" data-promo="WEEKEND15">WEEKEND15 (15% Off)</button>
+            </div>
+          </div>
+
+          <div class="fee-box">
+            <div class="fee-row">
+              <span>Base Parking Fee</span>
+              <span id="feeBase">₹0.00</span>
+            </div>
+            <div class="fee-row discount" id="feeDiscountRow" style="display: none;">
+              <span id="feePromoLabel">Discount</span>
+              <span id="feeDiscount">-₹0.00</span>
+            </div>
+            <div class="fee-row">
+              <span>GST (18%)</span>
+              <span id="feeTax">₹0.00</span>
+            </div>
+            <div class="fee-row total">
+              <span>Total Payable</span>
+              <span id="feeTotal">₹0.00</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="bookBtn">
+            Confirm Pre-Booking &amp; Generate Pass
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card lookup-strip">
+      <div class="card-header">
+        <h2 class="card-title">Digital Entry / Exit Pass Lookup</h2>
+        <div class="gate-box">
+          <input type="text" id="passSearchInput" class="form-control" style="width: 240px;" placeholder="Pass ID (e.g. PK-2026-1002)" />
+          <button type="button" class="btn btn-outline" id="passSearchBtn">View Pass</button>
+        </div>
+      </div>
+      <div id="lookupAlert" class="alert"></div>
+      <p style="font-size: 0.84rem; color: var(--text-muted);">
+        Active &amp; recent passes for this facility (click any chip to open digital pass):
+      </p>
+      <div class="pass-chip-list" id="recentPassChips"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="passModal">
+    <div class="pass-modal">
+      <div class="pass-header">
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; opacity: 0.85;">ParkEase Digital Gate Pass</div>
+          <h3 id="modalPassCode" style="font-size: 1.3rem;">PK-2026-1001</h3>
+        </div>
+        <span class="badge reserved" id="modalStatusBadge">reserved</span>
+      </div>
+      <div class="pass-body">
+        <div class="pass-qr-row">
+          <div class="qr-frame" id="modalQr"></div>
+          <div style="font-size: 0.84rem;">
+            <strong id="modalFacility" style="display: block; font-size: 0.96rem;">--</strong>
+            <span id="modalZone" style="color: var(--text-muted); display: block; margin-bottom: 6px;">--</span>
+            <div>Slot Bay: <strong id="modalSlot" style="color: var(--primary);">--</strong></div>
+            <div>Vehicle: <strong id="modalVehicle">--</strong></div>
+          </div>
+        </div>
+        <div class="pass-details">
+          <div><div class="lbl">Driver</div><strong id="modalDriver">--</strong></div>
+          <div><div class="lbl">Duration</div><strong id="modalHours">--</strong></div>
+          <div><div class="lbl">Booked At</div><strong id="modalBookedAt">--</strong></div>
+          <div><div class="lbl">Expected Exit</div><strong id="modalExpExit">--</strong></div>
+          <div><div class="lbl">Entry Time</div><strong id="modalEntry">--</strong></div>
+          <div><div class="lbl">Total Paid</div><strong id="modalAmount">--</strong></div>
+        </div>
+      </div>
+      <div class="pass-actions">
+        <button type="button" class="btn btn-danger btn-sm" id="modalCancelBtn" style="display: none;">Cancel Booking</button>
+        <button type="button" class="btn btn-outline btn-sm" id="modalPrintBtn">Print Pass</button>
+        <button type="button" class="btn btn-primary btn-sm" id="modalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/qr.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "parkease-smart-parking",
+  "version": "1.0.0",
+  "description": "ParkEase — Smart Parking Slot Booking & Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
